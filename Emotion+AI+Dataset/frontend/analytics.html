@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Emotion AI</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>Analytics - Emotion AI</h1>
+            </div>
+            <nav class="nav">
+                <a href="index.html" class="btn btn-secondary">
+                    <i class="fas fa-home"></i> Accueil
+                </a>
+                <button id="refreshData" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Actualiser
+                </button>
+            </nav>
+        </header>
+
+        <!-- Filtres et contrôles -->
+        <section class="filters-section">
+            <div class="filters-card">
+                <h3><i class="fas fa-filter"></i> Filtres d'analyse</h3>
+                <div class="filters-controls">
+                    <div class="filter-group">
+                        <label for="periodSelect">Période :</label>
+                        <select id="periodSelect">
+                            <option value="1">Dernières 24h</option>
+                            <option value="7" selected>7 derniers jours</option>
+                            <option value="30">30 derniers jours</option>
+                            <option value="90">90 derniers jours</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="sessionFilter">Session :</label>
+                        <select id="sessionFilter">
+                            <option value="all">Toutes les sessions</option>
+                            <option value="current">Session actuelle</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <button id="exportData" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard principal -->
+        <main class="analytics-content">
+            <!-- Métriques générales -->
+            <section class="metrics-section">
+                <div class="metrics-grid">
+                    <div class="metric-card animate__animated animate__fadeInUp">
+                        <div class="metric-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="totalSessions">0</div>
+                            <div class="metric-label">Sessions totales</div>
+                            <div class="metric-change" id="sessionsChange">+0%</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card animate__animated animate__fadeInUp animate__delay-1s">
+                        <div class="metric-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="totalDetections">0</div>
+                            <div class="metric-label">Détections totales</div>
+                            <div class="metric-change" id="detectionsChange">+0%</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card animate__animated animate__fadeInUp animate__delay-2s">
+                        <div class="metric-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="avgProcessingTime">0ms</div>
+                            <div class="metric-label">Temps moyen</div>
+                            <div class="metric-change" id="timeChange">+0%</div>
+                        </div>
+                    </div>
+
+                    <div class="metric-card animate__animated animate__fadeInUp animate__delay-3s">
+                        <div class="metric-icon">
+                            <i class="fas fa-thumbs-up"></i>
+                        </div>
+                        <div class="metric-content">
+                            <div class="metric-value" id="avgConfidence">0%</div>
+                            <div class="metric-label">Confiance moyenne</div>
+                            <div class="metric-change" id="confidenceChange">+0%</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Graphiques -->
+            <section class="charts-section">
+                <div class="charts-grid">
+                    <!-- Tendances émotionnelles -->
+                    <div class="chart-card animate__animated animate__fadeInUp">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-smile"></i> Tendances émotionnelles</h3>
+                            <div class="chart-controls">
+                                <button class="chart-btn" data-chart="emotions" data-type="doughnut">
+                                    <i class="fas fa-chart-pie"></i>
+                                </button>
+                                <button class="chart-btn active" data-chart="emotions" data-type="bar">
+                                    <i class="fas fa-chart-bar"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="emotionsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Activité horaire -->
+                    <div class="chart-card animate__animated animate__fadeInUp animate__delay-1s">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-clock"></i> Activité par heure</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="hourlyChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Historique des sessions -->
+                    <div class="chart-card animate__animated animate__fadeInUp animate__delay-2s">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-history"></i> Historique des sessions</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="sessionsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Confiance au fil du temps -->
+                    <div class="chart-card animate__animated animate__fadeInUp animate__delay-3s">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-line-chart"></i> Évolution de la confiance</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="confidenceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tableaux de données -->
+            <section class="tables-section">
+                <div class="tables-grid">
+                    <!-- Top émotions -->
+                    <div class="table-card animate__animated animate__fadeInUp">
+                        <div class="table-header">
+                            <h3><i class="fas fa-trophy"></i> Top émotions</h3>
+                        </div>
+                        <div class="table-container">
+                            <table id="topEmotionsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Émotion</th>
+                                        <th>Occurrences</th>
+                                        <th>Pourcentage</th>
+                                        <th>Confiance moy.</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Données dynamiques -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Sessions récentes -->
+                    <div class="table-card animate__animated animate__fadeInUp animate__delay-1s">
+                        <div class="table-header">
+                            <h3><i class="fas fa-list"></i> Sessions récentes</h3>
+                        </div>
+                        <div class="table-container">
+                            <table id="recentSessionsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Durée</th>
+                                        <th>Détections</th>
+                                        <th>Émotion dominante</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Données dynamiques -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <i class="fas fa-chart-line fa-spin"></i>
+                <p>Chargement des analytics...</p>
+            </div>
+        </div>
+
+        <!-- Error Modal -->
+        <div id="errorModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Erreur</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage">Une erreur est survenue.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="closeErrorModal()">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="analytics.js"></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion AI - Détection d'Émotions et Points Clés Faciaux</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>Emotion AI</h1>
+            </div>
+            <nav class="nav">
+                <a href="analytics.html" class="btn btn-secondary">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+                <button id="toggleCamera" class="btn btn-primary">
+                    <i class="fas fa-camera"></i> Démarrer Caméra
+                </button>
+                <button id="capturePhoto" class="btn btn-secondary" disabled>
+                    <i class="fas fa-camera-retro"></i> Capturer
+                </button>
+                <button id="saveData" class="btn btn-success" disabled>
+                    <i class="fas fa-save"></i> Sauvegarder
+                </button>
+                        <button id="showRecords" class="btn btn-secondary">
+                            <i class="fas fa-list"></i> Voir Enregistrements
+                        </button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Camera Section -->
+            <section class="camera-section">
+                <div class="camera-container">
+                    <video id="videoElement" autoplay muted></video>
+                    <canvas id="canvasElement"></canvas>
+                    <div class="camera-overlay">
+                        <div id="faceBox" class="face-detection-box"></div>
+                        <svg id="keypointsSvg" class="keypoints-overlay"></svg>
+                    </div>
+                </div>
+                
+                <!-- Controls -->
+                <div class="controls">
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="showKeypoints" checked>
+                            <span>Afficher les points clés</span>
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <label>
+                            <input type="checkbox" id="showEmotions" checked>
+                            <span>Afficher les émotions</span>
+                        </label>
+                    </div>
+                    <div class="control-group">
+                        <label>
+                            <input type="range" id="confidenceThreshold" min="0" max="1" step="0.1" value="0.5">
+                            <span>Seuil de confiance: <span id="thresholdValue">0.5</span></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <!-- Emotion Results -->
+                <div class="results-card animate__animated animate__fadeInUp">
+                    <h3><i class="fas fa-smile"></i> Détection d'Émotions</h3>
+                    <div id="emotionResults" class="emotion-results">
+                        <div class="emotion-item">
+                            <span class="emotion-label">Joie</span>
+                            <div class="emotion-bar">
+                                <div class="emotion-fill" data-emotion="joy"></div>
+                            </div>
+                            <span class="emotion-value" id="joy-value">0%</span>
+                        </div>
+                        <div class="emotion-item">
+                            <span class="emotion-label">Tristesse</span>
+                            <div class="emotion-bar">
+                                <div class="emotion-fill" data-emotion="sadness"></div>
+                            </div>
+                            <span class="emotion-value" id="sadness-value">0%</span>
+                        </div>
+                        <div class="emotion-item">
+                            <span class="emotion-label">Colère</span>
+                            <div class="emotion-bar">
+                                <div class="emotion-fill" data-emotion="anger"></div>
+                            </div>
+                            <span class="emotion-value" id="anger-value">0%</span>
+                        </div>
+                        <div class="emotion-item">
+                            <span class="emotion-label">Peur</span>
+                            <div class="emotion-bar">
+                                <div class="emotion-fill" data-emotion="fear"></div>
+                            </div>
+                            <span class="emotion-value" id="fear-value">0%</span>
+                        </div>
+                        <div class="emotion-item">
+                            <span class="emotion-label">Surprise</span>
+                            <div class="emotion-bar">
+                                <div class="emotion-fill" data-emotion="surprise"></div>
+                            </div>
+                            <span class="emotion-value" id="surprise-value">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="results-card animate__animated animate__fadeInUp animate__delay-1s">
+                    <h3><i class="fas fa-chart-line"></i> Statistiques</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="detectionCount">0</div>
+                            <div class="stat-label">Détections</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="avgConfidence">0%</div>
+                            <div class="stat-label">Confiance Moy.</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="processingTime">0ms</div>
+                            <div class="stat-label">Temps Traitement</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="databaseStatus">Non connecté</div>
+                            <div class="stat-label">Base de Données</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="sessionId">Aucune</div>
+                            <div class="stat-label">Session ID</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="savedDetections">0</div>
+                            <div class="stat-label">Sauvegardées</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Feed -->
+                <div class="results-card animate__animated animate__fadeInUp animate__delay-2s">
+                    <h3><i class="fas fa-activity"></i> Flux en Direct</h3>
+                    <div id="liveFeed" class="live-feed">
+                        <div class="feed-item">Initialisation du système...</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <i class="fas fa-brain fa-spin"></i>
+                <p>Traitement en cours...</p>
+            </div>
+        </div>
+
+        <!-- Error Modal -->
+        <div id="errorModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Erreur</h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="errorMessage">Une erreur est survenue.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="closeErrorModal()">OK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Records Modal -->
+        <div id="recordsModal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3><i class="fas fa-list"></i> Enregistrements Sauvegardés</h3>
+                    <button class="modal-close" onclick="closeRecordsModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Filtres et recherche -->
+                    <div class="records-filters">
+                        <div class="filter-row">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="recordsSearch" placeholder="Ex: happy, sad, angry, joy, tristesse..." />
+                                <button id="clearSearch" class="clear-btn" title="Effacer">&times;</button>
+                                <div id="searchSuggestions" class="search-suggestions"></div>
+                            </div>
+                            <select id="categoryFilter" class="category-select">
+                                <option value="all">Toutes les catégories</option>
+                                <option value="positive">Émotions Positives</option>
+                                <option value="négative">Émotions Négatives</option>
+                                <option value="neutre">Neutre</option>
+                            </select>
+                            <select id="sortOrder" class="sort-select">
+                                <option value="desc">Plus récent d'abord</option>
+                                <option value="asc">Plus ancien d'abord</option>
+                            </select>
+                        </div>
+                        <div class="filter-info">
+                            <span id="recordsCount">0 enregistrements</span>
+                            <span id="categoriesInfo"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Contenu des enregistrements -->
+                    <div id="recordsContent">
+                        <div class="loading-text">Chargement des enregistrements...</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button onclick="refreshRecords()" class="btn btn-primary">
+                        <i class="fas fa-refresh"></i> Actualiser
+                    </button>
+                    <button onclick="closeRecordsModal()" class="btn btn-secondary">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tensorflow/4.10.0/tf.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Version simplifiée pour Python 3.13 - évite les problèmes de compilation
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Packages précompilés (wheels disponibles)
+numpy
+opencv-python
+Pillow
+pymongo
+flask-pymongo
+python-dotenv
+bcrypt
+marshmallow
+psutil
+requests
+gunicorn
+
+# TensorFlow - version compatible
+tensorflow-cpu>=2.15.0
+
+# Note: Si tensorflow-cpu ne fonctionne pas, utilisez le mode simulation
