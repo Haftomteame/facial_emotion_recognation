@@ -141,10 +141,10 @@ dmypy.json
 *.pb
 
 # Data files (uncomment if you don't want to track data)
-# *.csv
+*.csv
 # *.json
-# *.xlsx
-# *.xls
+*.xlsx
+*.xls
 
 # Logs
 *.log
